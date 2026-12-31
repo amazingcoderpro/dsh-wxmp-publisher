@@ -2,6 +2,16 @@
 
 本项目遵循语义化版本。
 
+## 0.1.3 - 2026-12-31
+
+### Fixed
+
+- 修复 `skill` 工具加载内置 `wxmp-publisher-skill` 时报 `loaded skill "wxmp-publisher-skill" source must be a string`：注册运行时技能时补上顶层 `source: 'runtime'` 与 `provider: 'dsh-wxmp-publisher'`（原先只写进了 `metadata.source`，DSH 在加载技能时校验的是顶层字段）。
+
+### Changed
+
+- 安装说明改为指向 `0.1.3`。
+
 ## 0.1.2 - 2026-12-31
 
 ### Fixed

@@ -145,7 +145,12 @@ test('host registers wxmp-publisher-skill and exposes all 28 skills tools', asyn
   assert.equal(registered.name, 'wxmp-publisher-skill')
   assert.equal(registered.invocation.modelInvocable, true)
   assert.equal(registered.invocation.userInvocable, true)
+  assert.equal(registered.source, 'runtime')
+  assert.equal(registered.provider, 'dsh-wxmp-publisher')
   assert.equal(registered.metadata.source, 'dsh-wxmp-publisher')
+  assert.equal(typeof registered.content, 'string')
+  // DSH validates the top-level source as a string when the skill is loaded.
+  assert.equal(typeof registered.source, 'string')
   assert.ok(!registered.content.startsWith('---'), 'frontmatter must not be forwarded to the runtime skill')
   const skill = read('skill/SKILL.md')
   for (const tool of TOOLS) {

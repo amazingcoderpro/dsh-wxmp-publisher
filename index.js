@@ -16,6 +16,10 @@ export function apply(ctx) {
     name: 'wxmp-publisher-skill',
     description: DESCRIPTION,
     whenToUse: '用户要求通过 404w 公众号服务上传封面/正文图、创建或修改微信草稿、发表草稿、查询发表状态、管理永久素材或留言时使用。',
+    // DSH 在加载技能时会校验顶层 source 必须是字符串；缺失会导致 skill 工具报
+    // `loaded skill "wxmp-publisher-skill" source must be a string`。
+    source: 'runtime',
+    provider: 'dsh-wxmp-publisher',
     content: readSkillContent(),
     invocation: {
       modelInvocable: true,
