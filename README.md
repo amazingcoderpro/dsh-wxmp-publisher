@@ -14,7 +14,7 @@
 
 ## 环境与安装
 
-- 已在 DSH `0.4.0-rc.1` 验证安装与启动：全新 profile 安装 0.1.3 后，内置 Skill 和 MCP 客户端条目正常激活。设置页渲染与凭据读写界面仍需在本机浏览器中目视验证。
+- 已在 DSH `0.4.0-rc.1` 验证安装与启动：全新 profile 安装 0.1.4 后，内置 Skill 和 MCP 客户端条目正常激活；首次启动引导、设置页渲染与凭据保存已在浏览器中实测。
 - 插件 `package.json` 声明 `dsh` 范围为 `>=0.4.0-0 <1.0.0`。升级 DSH 大版本后请重新验证。
 - 运行需要访问 `https://wxapi.404w.com/mcp`；不需要额外 npm 依赖或构建步骤。
 - 插件要求当前 DSH profile 启用了 `credentials` 服务（DSH 默认的本地凭据库即提供该服务）；未提供该服务时宿主会报告插件条目未激活。
@@ -23,7 +23,7 @@
 ### 从 npm 安装
 
 ```bash
-dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.3
+dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.4
 ```
 
 包已发布到 [npmjs.com](https://www.npmjs.com/package/dsh-wxmp-publisher)。你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
@@ -38,10 +38,10 @@ dsh plugin --profile <你的 profile> add github:amazingcoderpro/dsh-wxmp-publis
 
 ### 从 GitHub Release 安装包安装
 
-如果暂时不想使用 npm，可直接安装已打包的 `0.1.3` 文件：
+如果暂时不想使用 npm，可直接安装已打包的 `0.1.4` 文件：
 
 ```bash
-dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.3/dsh-wxmp-publisher-0.1.3.tgz
+dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.4/dsh-wxmp-publisher-0.1.4.tgz
 ```
 
 这是与 npm 包内容一致的预构建包，不需要克隆仓库或执行构建脚本。
@@ -54,9 +54,10 @@ dsh plugin --profile <你的 profile> remove dsh-wxmp-publisher
 
 ## 首次使用
 
-1. 在 [404w 控制台](https://wxapi.404w.com) 注册/登录，获取 API Key（只显示一次，请妥善保存）。
-2. 在公众号后台完成 404w 要求的授权，并把 **404w 的出口 IP** 加入公众号的 API IP 白名单。仅保存 Key 不代表微信侧已可用。
-3. 打开 DSH **设置 → 微信公众号发布**，粘贴 API Key 并保存。页面会显示“已配置”；无需把 Key 贴到聊天中。
+- **第一次启动 DSH** 时，插件会自动弹出「连接微信公众号发布服务」引导。已配置 API Key 的用户不会看到；点「稍后再说」可跳过。
+1. 在[微信开发者平台](https://developers.weixin.qq.com/) → 公众号 → 基础信息 → 开发密钥，复制 **AppID**，启用或重置拿到只显示一次的 **AppSecret**；并在同页 **API IP 白名单** 加入 **404w 的出口 IP**（必做，否则调用会报 `40164`）。
+2. 打开 [404w 控制台](https://wxapi.404w.com)，点右上角「注册账户」，填写公众号 AppID 和 AppSecret（已注册过会返回原账户和同一把 API Key）。**API Key 只显示一次**，请立即复制保存。
+3. 在引导弹窗中粘贴 API Key 并保存，或稍后打开 DSH **设置 → 微信公众号发布** 粘贴保存。页面显示“已配置”即可；无需把 Key 贴到聊天中。
 4. 在对话中直接提出任务，或显式调用 `wxmp-publisher-skill`，例如：
 
    > 用 wxmp-publisher-skill 把这篇文章排好版并写入公众号草稿箱，封面用 assets/cover.png。
@@ -102,7 +103,7 @@ npm test
 npm pack --dry-run
 ```
 
-7 项本地测试已通过。覆盖静态清单及本地化元数据、MCP 配置和凭据模板、Skill 的 28 工具覆盖、宿主 Skill 注册、客户端 bundle 的模拟加载与设置 slot 注册、凭据 API 调用及错误脱敏。
+9 项本地测试已通过。覆盖静态清单及本地化元数据、MCP 配置和凭据模板、Skill 的 28 工具覆盖、宿主 Skill 注册、客户端 bundle 的模拟加载与设置 slot 注册、凭据 API 调用及错误脱敏。
 
 安装后应发现 `wxmp-publisher-404w` MCP 服务；未配置 API Key 时服务处于未连接状态。本仓库的自动化测试不包含真实上传、写草稿或发表；配置真实 Key 后，以 `validate_account` 的实际结果为准。发表、删除已发表文章和留言管理仅企业主体已认证公众号可用；原创声明微信接口不支持。微信侧 `40164` 通常表示出口 IP 未加白名单。
 
