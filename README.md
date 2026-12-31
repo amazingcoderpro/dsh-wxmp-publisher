@@ -19,13 +19,15 @@
 - 运行需要访问 `https://wxapi.404w.com/mcp`；不需要额外 npm 依赖或构建步骤。
 - 发布包需要 Node.js 22+ 和 npm 11+ 进行测试和打包；安装使用插件的 DSH 版本时不需要额外构建。
 
-### 从 npm 安装（推荐）
+### 从 npm 安装（npm 发布后）
+
+> 当前 `0.1.0` 已发布 [GitHub Release 安装包](https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/tag/v0.1.0)，尚未发布到 npm registry。npm 发布后使用下面的命令；在此之前请优先使用 GitHub Release 或源码安装。
 
 ```bash
-dsh plugin --profile <你的 profile> add dsh-wxmp-publisher
+dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.0
 ```
 
-前提是包已经发布到 npm，或者由 DSH 的插件管理界面安装 `dsh-wxmp-publisher`。如果刚发布的新版本暂时不可见，可指定版本安装 `dsh-wxmp-publisher@<version>`。桌面端或 `dsh web` 都可在 **插件 → 添加插件** 中输入包名安装；安装后重新加载或重启 DSH，再查看设置页。
+你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
 
 ### 从 GitHub 安装（源码）
 
@@ -34,6 +36,16 @@ dsh plugin --profile <你的 profile> add github:amazingcoderpro/dsh-wxmp-publis
 ```
 
 也可以使用 `https://github.com/amazingcoderpro/dsh-wxmp-publisher.git`。当前仓库没有构建步骤或运行时依赖；如果你使用本地开发目录，把插件目录作为参数传给 `add` 也可安装。
+
+### 从 GitHub Release 安装包安装
+
+如果暂时不想使用 npm，可直接安装已打包的 `0.1.0` 文件：
+
+```bash
+dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.0/dsh-wxmp-publisher-0.1.0.tgz
+```
+
+这是与 npm 包内容一致的预构建包，不需要克隆仓库或执行构建脚本。
 
 卸载：
 

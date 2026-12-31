@@ -97,9 +97,12 @@ test('manifest declares a complete, installable bundle with no missing entries',
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'))
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-api-remotes'))
   for (const file of manifest.files) assert.ok(fs.existsSync(path.join(root, file)), `missing packaged path: ${file}`)
-  for (const file of ['LICENSE', 'SECURITY.md', 'CHANGELOG.md', '.gitignore']) {
+  for (const file of ['LICENSE', 'SECURITY.md', 'CHANGELOG.md']) {
     assert.ok(fs.statSync(path.join(root, file)).size > 0, `missing repository file: ${file}`)
   }
+  // npm never packs .gitignore; it is only checked when the repository source is present.
+  const gitignore = path.join(root, '.gitignore')
+  if (fs.existsSync(gitignore)) assert.ok(fs.statSync(gitignore).size > 0)
   for (const entry of ['icon', 'client', 'cordis.patch.yml']) {
     assert.ok(fs.existsSync(path.join(root, manifest.exports[`./${entry}`])))
   }
