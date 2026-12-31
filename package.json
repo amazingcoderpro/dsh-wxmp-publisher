@@ -1,0 +1,72 @@
+{
+  "name": "dsh-wxmp-publisher",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DeepSeek Harness 微信公众号发布插件：在设置中安全保存 404w API Key，按需加载 MCP 工具，并通过内置 Skill 完成配图上传、草稿编辑、发表与留言管理。",
+  "license": "MIT",
+  "author": "amazingcoderpro (https://github.com/amazingcoderpro)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amazingcoderpro/dsh-wxmp-publisher.git"
+  },
+  "homepage": "https://github.com/amazingcoderpro/dsh-wxmp-publisher#readme",
+  "bugs": {
+    "url": "https://github.com/amazingcoderpro/dsh-wxmp-publisher/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wechat",
+    "wechat-official-account",
+    "404w",
+    "mcp"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "skill",
+    "client",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "test",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "icon": "./icon.svg",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": ">=0.4.0-0 <1.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  }
+}

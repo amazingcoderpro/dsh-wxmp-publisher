@@ -1,0 +1,483 @@
+window.__ModuleLoader__.load({
+  id: 'dsh-wxmp-publisher',
+  factory: (require) => {
+    const module = { exports: {} };
+    const exports = module.exports;
+    const React = require('react');
+    const h = React.createElement;
+    const { useState, useEffect, useCallback, useRef } = React;
+
+    const PACKAGE = 'dsh-wxmp-publisher';
+    const NS = 'plugins.wxmpPublisher';
+    const CREDENTIAL_REF = 'WXMP_PUBLISHER_API_KEY';
+    const CONSOLE_URL = 'https://wxapi.404w.com';
+
+    const messages = {
+      zh: {
+        nav: '微信公众号发布',
+        eyebrow: 'WECHAT OFFICIAL ACCOUNT',
+        title: '把文章发到微信公众号',
+        intro: '通过 404w 连接公众号发布服务。API Key 只保存在 DSH 凭据库，由内置 MCP 客户端在请求时读取。',
+        credentialTitle: '服务凭据',
+        credentialHint: '这里保存的是 404w API Key，不是公众号 AppSecret。',
+        configured: '已配置',
+        notConfigured: '未配置',
+        configuredHint: '凭据已就绪。MCP 服务会按需发现工具，无需手动编辑配置文件。',
+        missingHint: '还没有保存 API Key。填写后，Agent 会自动发现该服务的发布工具。',
+        managedHint: '当前凭据来自外部环境；在此保存会改用 DSH 管理的凭据。',
+        checking: '正在读取配置状态…',
+        readFailed: '无法读取配置状态',
+        keyLabel: 'API Key',
+        keyPlaceholderEmpty: '粘贴 404w API Key',
+        keyPlaceholderReplace: '输入新的 API Key 以替换',
+        save: '保存 API Key',
+        replace: '替换 API Key',
+        saving: '保存中…',
+        clear: '清除凭据',
+        clearing: '清除中…',
+        refresh: '刷新',
+        refreshing: '刷新中…',
+        emptyKey: '请输入 API Key。',
+        saveSuccess: 'API Key 已保存。现在可以在对话中请求发布草稿。',
+        clearSuccess: 'API Key 已清除。',
+        saveFailed: '保存失败',
+        clearFailed: '清除失败',
+        unknownError: '请稍后重试。',
+        confirmTitle: '确认清除 API Key？',
+        confirmBody: '清除后，内置 MCP 服务将无法读取凭据，直到你重新保存。已存在的公众号草稿和文章不会被删除。',
+        confirmClear: '确认清除',
+        cancel: '取消',
+        keyNote: '输入框只临时接收新 Key；保存后不会回显明文。',
+        console: '打开 404w 控制台 ↗',
+        flowTitle: '从一句话开始',
+        step1Title: '准备凭据',
+        step1Body: '在 404w 获取 API Key，按服务说明完成公众号授权与出口 IP 白名单。',
+        step2Title: '交给 DSH',
+        step2Body: '在对话中调用「wxmp-publisher-skill」，或直接说：把这篇文章、封面和图片写入公众号草稿箱。',
+        step3Title: '确认后发表',
+        step3Body: 'Agent 先检查授权，再按需加载工具。写入草稿不会推送读者；发表、删除和回复留言需要先得到你的确认。',
+        privacy: 'Key 通过 DSH 的凭据通道保存，不会写进插件配置、项目文件或当前聊天。',
+        badge: '原生 MCP',
+      },
+      en: {
+        nav: 'WeChat Publisher',
+        eyebrow: 'WECHAT OFFICIAL ACCOUNT',
+        title: 'Publish to WeChat Official Accounts',
+        intro: 'Connect to the 404w publishing service. Your API key stays in DSH’s credential store and is read only when the bundled MCP client makes a request.',
+        credentialTitle: 'Service credentials',
+        credentialHint: 'This is a 404w API key, not your Official Account AppSecret.',
+        configured: 'Configured',
+        notConfigured: 'Not configured',
+        configuredHint: 'Credentials are ready. The MCP service discovers its tools on demand, with no config file editing.',
+        missingHint: 'No API key is stored yet. Save one so the agent can discover the publishing tools.',
+        managedHint: 'This key comes from the surrounding environment. Saving here replaces it with a DSH-managed credential.',
+        checking: 'Checking configuration…',
+        readFailed: 'Could not read configuration status',
+        keyLabel: 'API Key',
+        keyPlaceholderEmpty: 'Paste your 404w API key',
+        keyPlaceholderReplace: 'Enter a new API key to replace the current one',
+        save: 'Save API key',
+        replace: 'Replace API key',
+        saving: 'Saving…',
+        clear: 'Remove credential',
+        clearing: 'Removing…',
+        refresh: 'Refresh',
+        refreshing: 'Refreshing…',
+        emptyKey: 'Enter an API key first.',
+        saveSuccess: 'API key saved. You can now ask for a draft in chat.',
+        clearSuccess: 'API key removed.',
+        saveFailed: 'Could not save the API key',
+        clearFailed: 'Could not remove the credential',
+        unknownError: 'Please try again.',
+        confirmTitle: 'Remove the API key?',
+        confirmBody: 'The bundled MCP client will not be able to read a credential until you save one again. Existing WeChat drafts and published articles are not deleted.',
+        confirmClear: 'Remove credential',
+        cancel: 'Cancel',
+        keyNote: 'The field only receives a new key temporarily; the saved value is never shown back in full.',
+        console: 'Open the 404w console ↗',
+        flowTitle: 'From one request',
+        step1Title: 'Get credentials',
+        step1Body: 'Get an API key at 404w, complete the Official Account authorization it requires, and add its egress IP to the API IP allowlist.',
+        step2Title: 'Ask DSH',
+        step2Body: 'Invoke “wxmp-publisher-skill” or simply ask: save this article, cover and images to the WeChat draft box.',
+        step3Title: 'Confirm before publishing',
+        step3Body: 'The agent checks authorization and loads tools on demand. Creating a draft does not send it to readers; publishing, deleting and replying to comments need your confirmation.',
+        privacy: 'The key is saved through DSH’s credential channel. It is not written to plugin config, project files or this chat.',
+        badge: 'Native MCP',
+      },
+    };
+
+    const palette = {
+      text: 'var(--dsw-alias-label-primary)',
+      secondary: 'var(--dsw-alias-label-secondary)',
+      hint: 'var(--dsw-alias-label-tertiary)',
+      error: 'var(--dsw-alias-state-error-primary)',
+      success: 'var(--dsw-alias-state-success-primary)',
+      border: 'var(--dsw-alias-border-l2)',
+      surface: 'var(--dsw-alias-bg-layer-2)',
+      input: 'var(--dsw-alias-bg-base)',
+      hover: 'var(--dsw-alias-interactive-bg-hover)',
+      accent: 'var(--dsw-alias-button-primary-fill)',
+      accentHover: 'var(--dsw-alias-button-primary-hover)',
+      onAccent: 'var(--dsw-alias-label-primary-foreground)',
+    };
+
+    const styles = {
+      root: {
+        display: 'flex', flexDirection: 'column', gap: '18px', width: '100%',
+        maxWidth: '760px', margin: '0 auto', padding: '4px 0 28px',
+        color: palette.text, fontSize: '14px', lineHeight: 1.55, boxSizing: 'border-box',
+      },
+      header: { display: 'flex', alignItems: 'center', gap: '14px' },
+      mark: {
+        flex: '0 0 auto', width: '46px', height: '46px', borderRadius: '13px',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'linear-gradient(135deg, #2bbb88, #12805c)',
+        boxShadow: '0 4px 12px rgba(18, 128, 92, 0.2)',
+      },
+      eyebrow: {
+        fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.1em',
+        color: palette.success, marginBottom: '2px',
+      },
+      title: { fontSize: '21px', fontWeight: 650, letterSpacing: '-0.02em', lineHeight: 1.3, margin: 0 },
+      intro: { color: palette.secondary, fontSize: '13px', margin: 0, maxWidth: '650px' },
+      card: {
+        background: palette.surface, border: `1px solid ${palette.border}`,
+        borderRadius: '12px', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px',
+      },
+      cardTop: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' },
+      cardTitle: { margin: 0, fontSize: '15px', fontWeight: 600 },
+      hint: { margin: 0, color: palette.hint, fontSize: '12.5px' },
+      statusRow: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minHeight: '22px' },
+      dot: { width: '8px', height: '8px', borderRadius: '50%', display: 'inline-block', flex: '0 0 auto' },
+      statusText: { fontSize: '13px', fontWeight: 600 },
+      masked: {
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        fontSize: '12px', padding: '1px 7px', borderRadius: '5px',
+        background: 'color-mix(in srgb, currentColor 7%, transparent)',
+        color: palette.secondary, overflowWrap: 'anywhere',
+      },
+      link: { color: 'var(--dsw-alias-link)', textDecoration: 'none', fontSize: '12.5px', fontWeight: 550 },
+      form: { display: 'flex', flexDirection: 'column', gap: '7px', marginTop: '2px' },
+      label: { fontSize: '12.5px', fontWeight: 600 },
+      inputRow: { display: 'flex', gap: '8px', alignItems: 'stretch', flexWrap: 'wrap' },
+      input: {
+        flex: '1 1 220px', minWidth: 0, width: '100%', boxSizing: 'border-box', height: '36px',
+        padding: '0 11px', borderRadius: '8px', border: `1px solid ${palette.border}`,
+        background: palette.input, color: palette.text, font: 'inherit', fontSize: '13px', outlineOffset: '2px',
+      },
+      button: {
+        height: '34px', padding: '0 13px', borderRadius: '8px', border: '1px solid transparent',
+        font: 'inherit', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+      },
+      primary: { background: palette.accent, color: palette.onAccent },
+      secondary: { background: 'transparent', color: palette.text, borderColor: palette.border },
+      danger: { background: 'transparent', color: palette.error, borderColor: 'color-mix(in srgb, ' + palette.error + ' 35%, transparent)' },
+      disabled: { opacity: 0.55, cursor: 'default' },
+      notice: { padding: '9px 11px', borderRadius: '8px', fontSize: '12.5px', margin: 0, overflowWrap: 'anywhere' },
+      noticError: { color: palette.error, background: 'color-mix(in srgb, ' + palette.error + ' 8%, transparent)' },
+      noticeSuccess: { color: palette.success, background: 'color-mix(in srgb, ' + palette.success + ' 9%, transparent)' },
+      confirm: {
+        border: `1px solid color-mix(in srgb, ${palette.error} 32%, transparent)`,
+        background: `color-mix(in srgb, ${palette.error} 7%, transparent)`,
+        borderRadius: '9px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px',
+      },
+      confirmButtons: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
+      steps: {
+        borderTop: `1px solid ${palette.border}`, paddingTop: '16px',
+        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '14px',
+      },
+      step: { display: 'flex', flexDirection: 'column', gap: '4px' },
+      stepNumber: {
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '20px', height: '20px',
+        borderRadius: '6px', fontSize: '11px', fontWeight: 700,
+        background: 'color-mix(in srgb, #16865f 12%, transparent)', color: palette.success,
+      },
+      stepTitle: { fontSize: '13px', fontWeight: 600, margin: 0 },
+      stepBody: { fontSize: '12px', lineHeight: 1.55, color: palette.secondary, margin: 0 },
+      footer: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11.5px', color: palette.hint },
+    };
+
+    function isConfigured(info) {
+      return info?.configured === true;
+    }
+
+    function errorDetail(failure, candidate) {
+      const raw = typeof failure?.message === 'string' ? failure.message : '';
+      const clean = candidate ? raw.split(candidate).join('[redacted]') : raw;
+      return clean.replace(/\s+/g, ' ').trim().slice(0, 180);
+    }
+
+    function BrandMark() {
+      return h('div', { style: styles.mark, 'aria-hidden': 'true' },
+        h('svg', { viewBox: '0 0 64 64', width: 36, height: 36, fill: 'none', xmlns: 'http://www.w3.org/2000/svg' },
+          h('path', { d: 'M13 22.5C13 18.9 15.9 16 19.5 16h25C48.1 16 51 18.9 51 22.5v12c0 3.6-2.9 6.5-6.5 6.5H31l-8.3 6 .7-6h-3.9C15.9 41 13 38.1 13 34.5v-12Z', fill: '#fff' }),
+          h('path', { d: 'M21 26h22M21 32h14', stroke: '#16865f', strokeWidth: 3, strokeLinecap: 'round' }),
+          h('circle', { cx: 46, cy: 46, r: 8, fill: '#fff', stroke: '#c4f0df', strokeWidth: 2 }),
+          h('path', { d: 'm42.5 46.2 2.4 2.4 4.5-5', stroke: '#12805c', strokeWidth: 2.3, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        ),
+      );
+    }
+
+    function WeChatPublisherSettings({ t, api }) {
+      const [view, setView] = useState({ phase: 'loading', info: null, detail: '' });
+      const [secret, setSecret] = useState('');
+      const [busy, setBusy] = useState(null);
+      const [notice, setNotice] = useState(null);
+      const [confirming, setConfirming] = useState(false);
+      const alive = useRef(true);
+      const readSeq = useRef(0);
+
+      const loadInfo = useCallback(async (background = false) => {
+        const seq = ++readSeq.current;
+        if (!background) setView({ phase: 'loading', info: null, detail: '' });
+        try {
+          const response = await api.describe();
+          if (!alive.current || seq !== readSeq.current) return;
+          if (!response?.ok) {
+            setView({ phase: 'error', info: null, detail: errorDetail(response?.error) });
+            return;
+          }
+          const info = response.value?.[CREDENTIAL_REF];
+          setView({ phase: 'ready', info: info ?? { configured: false, writable: true }, detail: '' });
+        } catch (error) {
+          if (alive.current && seq === readSeq.current) {
+            setView({ phase: 'error', info: null, detail: errorDetail(error) });
+          }
+        }
+      }, [api]);
+
+      useEffect(() => {
+        alive.current = true;
+        void loadInfo();
+        const unwatch = api.watch(() => { void loadInfo(true); });
+        return () => {
+          alive.current = false;
+          unwatch();
+        };
+      }, [api, loadInfo]);
+
+      const refresh = async () => {
+        if (busy) return;
+        setNotice(null);
+        await loadInfo();
+      };
+
+      const save = async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const candidate = secret.trim();
+        if (!candidate) {
+          setNotice({ kind: 'error', text: t('emptyKey') });
+          return;
+        }
+        setBusy('save');
+        setNotice(null);
+        setConfirming(false);
+        try {
+          const response = await api.set(candidate);
+          if (!response?.ok) {
+            setNotice({
+              kind: 'error',
+              text: `${t('saveFailed')} · ${errorDetail(response?.error, candidate) || t('unknownError')}`,
+            });
+            return;
+          }
+          setSecret('');
+          setNotice({ kind: 'success', text: t('saveSuccess') });
+          await loadInfo(true);
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            text: `${t('saveFailed')} · ${errorDetail(error, candidate) || t('unknownError')}`,
+          });
+        } finally {
+          if (alive.current) setBusy(null);
+        }
+      };
+
+      const remove = async () => {
+        if (busy) return;
+        setBusy('clear');
+        setNotice(null);
+        try {
+          const response = await api.unset();
+          if (!response?.ok) {
+            setNotice({
+              kind: 'error',
+              text: `${t('clearFailed')} · ${errorDetail(response?.error) || t('unknownError')}`,
+            });
+            return;
+          }
+          setSecret('');
+          setConfirming(false);
+          setNotice({ kind: 'success', text: t('clearSuccess') });
+          await loadInfo(true);
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            text: `${t('clearFailed')} · ${errorDetail(error) || t('unknownError')}`,
+          });
+        } finally {
+          if (alive.current) setBusy(null);
+        }
+      };
+
+      const ready = view.phase === 'ready';
+      const configured = ready && isConfigured(view.info);
+      const writable = view.info?.writable !== false;
+      const locked = busy !== null;
+      const canEdit = ready && writable && !locked;
+      const primaryDisabled = !canEdit;
+      const saveLabel = busy === 'save' ? t('saving') : configured ? t('replace') : t('save');
+
+      return h('section', { style: styles.root, 'aria-label': t('nav') },
+        h('header', { style: styles.header },
+          h(BrandMark),
+          h('div', { style: { minWidth: 0 } },
+            h('div', { style: styles.eyebrow }, t('eyebrow')),
+            h('h2', { style: styles.title }, t('title')),
+          ),
+        ),
+        h('p', { style: styles.intro }, t('intro')),
+        h('div', { style: styles.card },
+          h('div', { style: styles.cardTop },
+            h('div', null,
+              h('h3', { style: styles.cardTitle }, t('credentialTitle')),
+              h('p', { style: { ...styles.hint, marginTop: '2px' } }, t('credentialHint')),
+            ),
+            h('button', {
+              type: 'button', style: { ...styles.button, ...styles.secondary, ...(locked || view.phase === 'loading' ? styles.disabled : {}) },
+              onClick: () => { void refresh(); }, disabled: locked || view.phase === 'loading',
+            }, view.phase === 'loading' ? t('refreshing') : t('refresh')),
+          ),
+          view.phase === 'loading'
+            ? h('p', { role: 'status', style: styles.hint }, t('checking'))
+            : view.phase === 'error'
+              ? h('div', { role: 'alert', style: { ...styles.notice, ...styles.noticError } },
+                `${t('readFailed')} · ${view.detail || t('unknownError')}`)
+              : h(React.Fragment, null,
+                h('div', { role: 'status', 'aria-live': 'polite', style: styles.statusRow },
+                  h('span', { style: { ...styles.dot, background: configured ? palette.success : palette.hint } }),
+                  h('span', { style: styles.statusText }, configured ? t('configured') : t('notConfigured')),
+                  configured && view.info?.masked
+                    ? h('code', { style: styles.masked, title: t('configured') }, view.info.masked)
+                    : null,
+                ),
+                h('p', { style: styles.hint }, configured ? t('configuredHint') : t('missingHint')),
+                configured && !writable ? h('p', { style: styles.hint }, t('managedHint')) : null,
+                h('form', { style: styles.form, onSubmit: save, noValidate: true, 'aria-busy': locked },
+                  h('label', { htmlFor: 'wxmp-publisher-api-key', style: styles.label }, t('keyLabel')),
+                  h('div', { style: styles.inputRow },
+                    h('input', {
+                      id: 'wxmp-publisher-api-key', name: 'wxmp-publisher-api-key', type: 'password',
+                      style: { ...styles.input, ...(!canEdit ? styles.disabled : {}) },
+                      autoComplete: 'new-password', spellCheck: false, autoCapitalize: 'off', autoCorrect: 'off',
+                      placeholder: configured ? t('keyPlaceholderReplace') : t('keyPlaceholderEmpty'),
+                      value: secret, disabled: !canEdit, required: true, maxLength: 4096,
+                      'aria-describedby': 'wxmp-publisher-key-note',
+                      onChange: (event) => { setSecret(event.target.value); },
+                    }),
+                    h('button', {
+                      type: 'submit', style: { ...styles.button, ...styles.primary, ...(primaryDisabled ? styles.disabled : {}) },
+                      disabled: primaryDisabled, 'aria-busy': busy === 'save',
+                    }, saveLabel),
+                    configured && writable
+                      ? h('button', {
+                        type: 'button',
+                        style: { ...styles.button, ...styles.danger, ...(locked ? styles.disabled : {}) },
+                        disabled: locked, onClick: () => { setConfirming(true); setNotice(null); },
+                      }, busy === 'clear' ? t('clearing') : t('clear'))
+                      : null,
+                  ),
+                  h('p', { id: 'wxmp-publisher-key-note', style: styles.hint }, t('keyNote')),
+                ),
+                confirming
+                  ? h('div', { role: 'group', 'aria-label': t('confirmTitle'), style: styles.confirm },
+                    h('strong', { style: { fontSize: '13px' } }, t('confirmTitle')),
+                    h('p', { style: { ...styles.hint, lineHeight: 1.6 } }, t('confirmBody')),
+                    h('div', { style: styles.confirmButtons },
+                      h('button', {
+                        type: 'button', style: { ...styles.button, ...styles.danger, ...(locked ? styles.disabled : {}) },
+                        disabled: locked, 'aria-busy': busy === 'clear', onClick: () => { void remove(); },
+                      }, busy === 'clear' ? t('clearing') : t('confirmClear')),
+                      h('button', {
+                        type: 'button', style: { ...styles.button, ...styles.secondary, ...(locked ? styles.disabled : {}) },
+                        disabled: locked, onClick: () => { setConfirming(false); },
+                      }, t('cancel')),
+                    ),
+                  )
+                  : null,
+              ),
+          notice
+            ? h('p', {
+              role: notice.kind === 'error' ? 'alert' : 'status', 'aria-live': notice.kind === 'error' ? 'assertive' : 'polite',
+              style: {
+                ...styles.notice,
+                ...(notice.kind === 'error' ? styles.noticError : styles.noticeSuccess),
+              },
+            }, notice.text)
+            : null,
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+            h('a', { href: CONSOLE_URL, target: '_blank', rel: 'noopener noreferrer', style: styles.link }, t('console')),
+            h('span', { style: {
+              fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.04em', color: palette.secondary,
+              border: `1px solid ${palette.border}`, borderRadius: '999px', padding: '2px 8px',
+            } }, t('badge')),
+          ),
+        ),
+        h('div', { style: styles.steps },
+          h('div', { style: styles.step },
+            h('span', { style: styles.stepNumber, 'aria-hidden': 'true' }, '01'),
+            h('h3', { style: styles.stepTitle }, t('step1Title')),
+            h('p', { style: styles.stepBody }, t('step1Body')),
+          ),
+          h('div', { style: styles.step },
+            h('span', { style: styles.stepNumber, 'aria-hidden': 'true' }, '02'),
+            h('h3', { style: styles.stepTitle }, t('step2Title')),
+            h('p', { style: styles.stepBody }, t('step2Body')),
+          ),
+          h('div', { style: styles.step },
+            h('span', { style: styles.stepNumber, 'aria-hidden': 'true' }, '03'),
+            h('h3', { style: styles.stepTitle }, t('step3Title')),
+            h('p', { style: styles.stepBody }, t('step3Body')),
+          ),
+        ),
+        h('footer', { style: styles.footer }, t('privacy')),
+      );
+    }
+
+    const inject = ['slots', 'locale', 'remote', 'remote:credentials'];
+    const name = 'wxmp-publisher';
+
+    function apply(ctx) {
+      ctx.effect(() => ctx.locale.register(NS, messages), 'wxmp-publisher: copy dictionaries');
+      const t = ctx.locale.bind(NS);
+      const api = {
+        describe: () => ctx.remote.credentials.describe([CREDENTIAL_REF]),
+        set: (value) => ctx.remote.credentials.set(CREDENTIAL_REF, value),
+        unset: () => ctx.remote.credentials.unset(CREDENTIAL_REF),
+        watch: (listener) => {
+          const offCredential = ctx.remote.$on('credentials/reference-updated', (ref) => {
+            if (ref === undefined || ref === CREDENTIAL_REF) listener();
+          });
+          const offConnection = ctx.on('connection/reset', () => { listener(); });
+          return () => { offCredential(); offConnection(); };
+        },
+      };
+      ctx.slots.inject('settings.section', () => ctx.slots.register({
+        name: 'settings.section',
+        id: 'wxmp-publisher',
+        order: 35,
+        label: () => t('nav'),
+        inject: () => ({ t, api }),
+      }, WeChatPublisherSettings));
+    }
+
+    exports.name = name;
+    exports.inject = inject;
+    exports.apply = apply;
+    exports.__internal = { PACKAGE, NS, CREDENTIAL_REF, messages, isConfigured, errorDetail, WeChatPublisherSettings };
+    return module.exports;
+  },
+});

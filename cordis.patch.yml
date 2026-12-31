@@ -1,0 +1,18 @@
+# 这个 bundle 自带两条独立行：内置 Skill 与原生 MCP 客户端。
+# 不依赖 WorkBuddy，也不需要在 profile 中额外安装 @deepseek-ai/dsh-mcp-manager。
+- insert:
+    - id: wxmp-publisher-skill
+      name: 'dsh-wxmp-publisher'
+      config: {}
+
+    - id: wxmp-publisher-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        transport: streamable-http
+        serverName: wxmp-publisher-404w
+        url: https://wxapi.404w.com/mcp
+        headers:
+          Authorization: 'Bearer ${credential:WXMP_PUBLISHER_API_KEY}'
+        expandTemplates: true
+        toolLoading: on-demand
+        failOnStartupError: false

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "微信公众号发布",
+    "description": "通过 404w 连接微信公众号。在设置页安全保存 API Key 后，按需加载上传图片、编辑草稿、发表与留言管理的 MCP 工具。内置 wxmp-publisher-skill 引导 Agent 操作；保存凭据不会自动发布文章。"
+  }
+}
