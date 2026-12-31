@@ -7,6 +7,8 @@
 
     - id: wxmp-publisher-mcp
       name: '@deepseek-ai/dsh-mcp-client'
+      inject:
+        - credentials
       config:
         transport: streamable-http
         serverName: wxmp-publisher-404w

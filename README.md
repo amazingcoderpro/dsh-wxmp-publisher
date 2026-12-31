@@ -7,22 +7,23 @@
 ## 能力
 
 - **凭据管理**：设置 → 微信公众号发布。API Key 只保存到 DSH 的凭据库；插件清单和 Cordis 配置里只有引用 `WXMP_PUBLISHER_API_KEY`，不保存密钥明文。
-- **原生 MCP 接入**：内置 `@deepseek-ai/dsh-mcp-client`，连接 `https://wxapi.404w.com/mcp`（streamable HTTP），在调用时解析凭据并放入 `Authorization` 头。
+- **原生 MCP 接入**：内置 `@deepseek-ai/dsh-mcp-client`，连接 `https://wxapi.404w.com/mcp`（streamable HTTP），在调用时通过 DSH 的 `credentials` 服务解析凭据并放入 `Authorization` 头。
 - **按需工具**：只先暴露 `load_tools` 加载器，Agent 按任务加载需要的工具，避免一次把所有工具和 schema 塞进上下文。工具全名为 `mcp__wxmp-publisher-404w__<原始工具名>`。
 - **内置 Skill**：`wxmp-publisher-skill` 说明授权、封面/正文图上传、草稿、发表、永久素材与留言的正确顺序和风险；模型自动路由或用户显式调用均可。
 - **独立设置界面**：中文/英文界面，显示配置状态（包括脱敏掩码）、保存/替换 Key、清除 Key；不显示已保存的明文。
 
 ## 环境与安装
 
-- DSH `0.4.0-rc.1`：已通过插件管理安装（`application: applied`），宿主已注册 Skill，客户端资源已发现。当前环境没有桌面截图或辅助功能权限，设置页的实际渲染与交互仍待目视验证。
+- 已在 DSH `0.4.0-rc.1` 验证安装与启动：全新 profile 安装 0.1.2 后，内置 Skill 和 MCP 客户端条目正常激活。设置页渲染与凭据读写界面仍需在本机浏览器中目视验证。
 - 插件 `package.json` 声明 `dsh` 范围为 `>=0.4.0-0 <1.0.0`。升级 DSH 大版本后请重新验证。
 - 运行需要访问 `https://wxapi.404w.com/mcp`；不需要额外 npm 依赖或构建步骤。
+- 插件要求当前 DSH profile 启用了 `credentials` 服务（DSH 默认的本地凭据库即提供该服务）；未提供该服务时宿主会报告插件条目未激活。
 - 发布包需要 Node.js 22+ 和 npm 11+ 进行测试和打包；安装使用插件的 DSH 版本时不需要额外构建。
 
 ### 从 npm 安装
 
 ```bash
-dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.1
+dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.2
 ```
 
 包已发布到 [npmjs.com](https://www.npmjs.com/package/dsh-wxmp-publisher)。你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
@@ -37,10 +38,10 @@ dsh plugin --profile <你的 profile> add github:amazingcoderpro/dsh-wxmp-publis
 
 ### 从 GitHub Release 安装包安装
 
-如果暂时不想使用 npm，可直接安装已打包的 `0.1.1` 文件：
+如果暂时不想使用 npm，可直接安装已打包的 `0.1.2` 文件：
 
 ```bash
-dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.1/dsh-wxmp-publisher-0.1.1.tgz
+dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.2/dsh-wxmp-publisher-0.1.2.tgz
 ```
 
 这是与 npm 包内容一致的预构建包，不需要克隆仓库或执行构建脚本。
@@ -109,6 +110,7 @@ npm pack --dry-run
 
 - **设置页没有“微信公众号发布”**：确认安装到了当前 profile 并重新加载 DSH；查看插件是否被禁用、是否与其他实现共用同名 section id（本插件使用 `wxmp-publisher`）。
 - **没有 `load_tools` 工具**：先确认已在设置页保存 Key 且显示“已配置”，然后新开一轮对话；或让 Agent 请求加载 Skill 后重试。
+- **启动时提示 `entry did not activate` / `MCP credential templates require a credentials provider`**：确认使用 0.1.2 或更新版本；若升级后仍出现，检查当前 profile 是否启用了提供 `credentials` 服务的 bundle。
 - **`AUTH_INVALID_CREDENTIAL` / `-32001`**：检查 Key 是否完整、是否被重置；重新保存后再让 Agent 调 `validate_account`。不要把 Key 发给任何人或粘贴到聊天。
 - **`validate_account` 返回 `valid:false`**：按返回的 `hint` 处理；`40164` 加 404w 出口 IP 白名单，凭证错误则检查公众号授权。
 - **发表失败或无权限**：查看 `get_publish_status` 状态和错误码（`48001` / `88000` 常见于非企业认证主体）。

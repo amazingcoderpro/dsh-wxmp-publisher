@@ -125,6 +125,7 @@ test('MCP configuration uses the native on-demand client, credential template an
   assert.match(patch, /name: 'dsh-wxmp-publisher'/)
   assert.match(patch, /id: wxmp-publisher-mcp/)
   assert.match(patch, /name: '@deepseek-ai\/dsh-mcp-client'/)
+  assert.match(patch, /inject:\n\s+- credentials/)
   assert.match(patch, /transport: streamable-http/)
   assert.match(patch, /serverName: wxmp-publisher-404w/)
   assert.match(patch, /url: https:\/\/wxapi\.404w\.com\/mcp/)

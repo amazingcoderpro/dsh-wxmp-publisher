@@ -2,6 +2,16 @@
 
 本项目遵循语义化版本。
 
+## 0.1.2 - 2026-12-31
+
+### Fixed
+
+- 为内置 MCP 客户端配置显式注入 DSH 的 `credentials` 服务，修复启用插件后启动报 `MCP credential templates require a credentials provider`、MCP 工具无法激活的问题。
+
+### Changed
+
+- 安装说明改为指向 `0.1.2`。
+
 ## 0.1.1 - 2026-12-31
 
 ### Changed
