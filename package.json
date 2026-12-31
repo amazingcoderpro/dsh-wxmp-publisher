@@ -1,6 +1,6 @@
 {
   "name": "dsh-wxmp-publisher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "DeepSeek Harness 微信公众号发布插件：在设置中安全保存 404w API Key，按需加载 MCP 工具，并通过内置 Skill 完成配图上传、草稿编辑、发表与留言管理。",
   "license": "MIT",

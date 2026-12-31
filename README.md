@@ -22,7 +22,7 @@
 ### 从 npm 安装
 
 ```bash
-dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.0
+dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.1
 ```
 
 包已发布到 [npmjs.com](https://www.npmjs.com/package/dsh-wxmp-publisher)。你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
@@ -37,10 +37,10 @@ dsh plugin --profile <你的 profile> add github:amazingcoderpro/dsh-wxmp-publis
 
 ### 从 GitHub Release 安装包安装
 
-如果暂时不想使用 npm，可直接安装已打包的 `0.1.0` 文件：
+如果暂时不想使用 npm，可直接安装已打包的 `0.1.1` 文件：
 
 ```bash
-dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.0/dsh-wxmp-publisher-0.1.0.tgz
+dsh plugin --profile <你的 profile> add https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/download/v0.1.1/dsh-wxmp-publisher-0.1.1.tgz
 ```
 
 这是与 npm 包内容一致的预构建包，不需要克隆仓库或执行构建脚本。
