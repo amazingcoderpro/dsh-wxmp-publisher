@@ -4,6 +4,7 @@ window.__ModuleLoader__.load({
     const module = { exports: {} };
     const exports = module.exports;
     const React = require('react');
+    const ReactDOM = require('react-dom');
     const h = React.createElement;
     const { useState, useEffect, useCallback, useRef } = React;
 
@@ -58,6 +59,19 @@ window.__ModuleLoader__.load({
         step3Body: 'Agent 先检查授权，再按需加载工具。写入草稿不会推送读者；发表、删除和回复留言需要先得到你的确认。',
         privacy: 'Key 通过 DSH 的凭据通道保存，不会写进插件配置、项目文件或当前聊天。',
         badge: '原生 MCP',
+        onboardingTitle: '连接微信公众号发布服务',
+        onboardingIntro: '第一次使用需要配置 404w API Key。按下面三步完成，大约一分钟。',
+        onboardingStep1Title: '获取 API Key',
+        onboardingStep1Body: '打开 404w 控制台，登录或注册账号并创建 API Key。Key 只显示一次，请先复制。',
+        onboardingStep2Title: '授权公众号并配置白名单',
+        onboardingStep2Body: '按 404w 提示完成公众号授权，并把服务提供的出口 IP 加入公众号 API IP 白名单，否则上传会失败。',
+        onboardingStep3Title: '粘贴 API Key 到 DSH',
+        onboardingOpenConsole: '打开 404w 获取 API Key ↗',
+        onboardingLater: '稍后再说',
+        onboardingSettings: '在设置中配置',
+        onboardingRetry: '重试',
+        missingCtaTitle: '还没有 API Key？',
+        missingCtaBody: '在 404w 获取后粘贴到下方即可。',
       },
       en: {
         nav: 'WeChat Publisher',
@@ -104,6 +118,19 @@ window.__ModuleLoader__.load({
         step3Body: 'The agent checks authorization and loads tools on demand. Creating a draft does not send it to readers; publishing, deleting and replying to comments need your confirmation.',
         privacy: 'The key is saved through DSH’s credential channel. It is not written to plugin config, project files or this chat.',
         badge: 'Native MCP',
+        onboardingTitle: 'Connect WeChat publishing',
+        onboardingIntro: 'To get started, configure a 404w API key. Follow these three steps — it takes about a minute.',
+        onboardingStep1Title: 'Get an API key',
+        onboardingStep1Body: 'Open the 404w console, sign in or create an account, and create an API key. The key is shown only once, so copy it first.',
+        onboardingStep2Title: 'Authorize your account and allowlist',
+        onboardingStep2Body: 'Authorize your Official Account as 404w instructs, and add the service’s egress IP to the Official Account API IP allowlist. Uploads fail without it.',
+        onboardingStep3Title: 'Paste the API key into DSH',
+        onboardingOpenConsole: 'Open 404w to get an API key ↗',
+        onboardingLater: 'Set up later',
+        onboardingSettings: 'Open settings',
+        onboardingRetry: 'Retry',
+        missingCtaTitle: 'Need an API key?',
+        missingCtaBody: 'Get one from 404w and paste it below.',
       },
     };
 
@@ -120,6 +147,7 @@ window.__ModuleLoader__.load({
       accent: 'var(--dsw-alias-button-primary-fill)',
       accentHover: 'var(--dsw-alias-button-primary-hover)',
       onAccent: 'var(--dsw-alias-label-primary-foreground)',
+      mask: 'var(--dsw-alias-bg-mask-1)',
     };
 
     const styles = {
@@ -196,6 +224,42 @@ window.__ModuleLoader__.load({
       stepTitle: { fontSize: '13px', fontWeight: 600, margin: 0 },
       stepBody: { fontSize: '12px', lineHeight: 1.55, color: palette.secondary, margin: 0 },
       footer: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11.5px', color: palette.hint },
+      guideCallout: {
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap',
+        padding: '11px 12px', borderRadius: '9px',
+        background: 'color-mix(in srgb, ' + palette.success + ' 8%, transparent)',
+        border: '1px solid color-mix(in srgb, ' + palette.success + ' 22%, transparent)',
+      },
+      overlay: {
+        position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 'max(20px, env(safe-area-inset-top)) 16px', background: palette.mask,
+      },
+      dialog: {
+        width: 'min(540px, 100%)', maxHeight: 'min(700px, calc(100vh - 40px))', overflowY: 'auto', boxSizing: 'border-box',
+        background: palette.surface, color: palette.text, border: `1px solid ${palette.border}`, borderRadius: '16px',
+        padding: '24px', boxShadow: '0 24px 70px rgba(0,0,0,0.28)', display: 'flex', flexDirection: 'column', gap: '14px',
+      },
+      dialogTitle: { margin: 0, fontSize: '19px', lineHeight: 1.35, fontWeight: 650 },
+      dialogLead: { margin: 0, color: palette.secondary, fontSize: '13px', lineHeight: 1.6 },
+      dialogSteps: { display: 'flex', flexDirection: 'column', gap: '13px' },
+      guideStep: { display: 'flex', alignItems: 'flex-start', gap: '12px' },
+      guideStepBody: { flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' },
+      ctaLink: {
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', height: '34px',
+        padding: '0 13px', borderRadius: '8px', background: palette.accent, color: palette.onAccent,
+        textDecoration: 'none', fontSize: '12.5px', fontWeight: 600, boxSizing: 'border-box',
+      },
+      dialogActions: {
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap',
+        borderTop: `1px solid ${palette.border}`, paddingTop: '14px',
+      },
+      guidePrivacy: { margin: 0, color: palette.hint, fontSize: '11.5px', lineHeight: 1.5 },
+      guideForm: { display: 'flex', gap: '8px', alignItems: 'stretch', flexWrap: 'wrap', marginTop: '2px' },
+      guideInput: {
+        flex: '1 1 190px', minWidth: 0, width: '100%', boxSizing: 'border-box', height: '36px',
+        padding: '0 11px', borderRadius: '8px', border: `1px solid ${palette.border}`,
+        background: palette.input, color: palette.text, font: 'inherit', fontSize: '13px', outlineOffset: '2px',
+      },
     };
 
     function isConfigured(info) {
@@ -365,6 +429,18 @@ window.__ModuleLoader__.load({
                     : null,
                 ),
                 h('p', { style: styles.hint }, configured ? t('configuredHint') : t('missingHint')),
+                !configured
+                  ? h('div', { style: styles.guideCallout },
+                    h('div', null,
+                      h('strong', { style: { fontSize: '13px' } }, t('missingCtaTitle')),
+                      h('p', { style: { ...styles.hint, marginTop: '2px' } }, t('missingCtaBody')),
+                    ),
+                    h('a', {
+                      href: CONSOLE_URL, target: '_blank', rel: 'noopener noreferrer',
+                      style: styles.ctaLink,
+                    }, t('onboardingOpenConsole')),
+                  )
+                  : null,
                 configured && !writable ? h('p', { style: styles.hint }, t('managedHint')) : null,
                 h('form', { style: styles.form, onSubmit: save, noValidate: true, 'aria-busy': locked },
                   h('label', { htmlFor: 'wxmp-publisher-api-key', style: styles.label }, t('keyLabel')),
@@ -447,6 +523,241 @@ window.__ModuleLoader__.load({
       );
     }
 
+
+    function GuideSteps({ t }) {
+      const steps = [
+        ['1', 'onboardingStep1Title', 'onboardingStep1Body', true],
+        ['2', 'onboardingStep2Title', 'onboardingStep2Body', false],
+        ['3', 'onboardingStep3Title', null, false],
+      ];
+      return h('div', { style: styles.dialogSteps },
+        steps.map(([num, titleKey, bodyKey, withLink]) => h('div', { key: num, style: styles.guideStep },
+          h('span', { style: styles.stepNumber, 'aria-hidden': 'true' }, '0' + num),
+          h('div', { style: styles.guideStepBody },
+            h('h3', { style: styles.stepTitle }, t(titleKey)),
+            bodyKey ? h('p', { style: styles.stepBody }, t(bodyKey)) : null,
+            withLink
+              ? h('a', {
+                href: CONSOLE_URL, target: '_blank', rel: 'noopener noreferrer',
+                style: { ...styles.link, fontSize: '12.5px' },
+              }, t('onboardingOpenConsole'))
+              : null,
+          ),
+        )),
+      );
+    }
+
+    function GuideDialog({ t, titleId, children, onKeyDown, dialogRef }) {
+      useEffect(() => {
+        const appRoot = document.getElementById('root');
+        if (appRoot === null || typeof document === 'undefined') return undefined;
+        const previous = appRoot.inert;
+        appRoot.inert = true;
+        return () => { appRoot.inert = previous; };
+      }, []);
+      useEffect(() => {
+        dialogRef.current?.focus?.();
+      }, [dialogRef]);
+      return ReactDOM.createPortal(
+        h('div', { style: styles.overlay, role: 'presentation', onKeyDown },
+          h('div', {
+            ref: dialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId,
+            tabIndex: -1, style: styles.dialog, onMouseDown: (event) => { event.stopPropagation(); },
+          }, children),
+        ),
+        document.body,
+      );
+    }
+
+    function OnboardingGuide({ t, api, complete }) {
+      const [phase, setPhase] = useState('loading');
+      const [detail, setDetail] = useState('');
+      const [secret, setSecret] = useState('');
+      const [busy, setBusy] = useState(null);
+      const [notice, setNotice] = useState(null);
+      const [retry, setRetry] = useState(0);
+      const done = useRef(false);
+      const alive = useRef(true);
+      const dialogRef = useRef(null);
+
+      const finish = useCallback(() => {
+        if (done.current) return;
+        done.current = true;
+        complete();
+      }, [complete]);
+
+      const skip = useCallback(() => { finish(); }, [finish]);
+
+      useEffect(() => {
+        alive.current = true;
+        setPhase('loading');
+        setDetail('');
+        (async () => {
+          try {
+            const response = await api.describe();
+            if (!alive.current) return;
+            if (!response?.ok) {
+              setPhase('error');
+              setDetail(errorDetail(response?.error));
+              return;
+            }
+            const info = response.value?.[CREDENTIAL_REF];
+            if (isConfigured(info)) {
+              finish();
+              return;
+            }
+            setPhase('ready');
+          } catch (error) {
+            if (!alive.current) return;
+            setPhase('error');
+            setDetail(errorDetail(error));
+          }
+        })();
+        return () => { alive.current = false; };
+      }, [api, finish, retry]);
+
+      const save = async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const candidate = secret.trim();
+        if (!candidate) {
+          setNotice({ kind: 'error', text: t('emptyKey') });
+          return;
+        }
+        setBusy('save');
+        setNotice(null);
+        try {
+          const response = await api.set(candidate);
+          if (!response?.ok) {
+            setNotice({
+              kind: 'error',
+              text: `${t('saveFailed')} · ${errorDetail(response?.error, candidate) || t('unknownError')}`,
+            });
+            return;
+          }
+          setSecret('');
+          finish();
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            text: `${t('saveFailed')} · ${errorDetail(error, candidate) || t('unknownError')}`,
+          });
+        } finally {
+          if (alive.current) setBusy(null);
+        }
+      };
+
+      if (phase === 'loading') {
+        return h('span', { role: 'status', 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } }, t('checking'));
+      }
+      if (phase === 'error') {
+        return h(GuideDialog, {
+          t, titleId: 'wxmp-onboarding-error-title', dialogRef,
+          onKeyDown: (event) => { if (event.key === 'Escape') skip(); },
+        },
+          h('h2', { id: 'wxmp-onboarding-error-title', style: styles.dialogTitle }, t('onboardingTitle')),
+          h('p', { role: 'alert', style: { ...styles.notice, ...styles.noticError } }, `${t('readFailed')} · ${detail || t('unknownError')}`),
+          h('div', { style: styles.dialogActions },
+            h('button', { type: 'button', style: { ...styles.button, ...styles.secondary }, onClick: () => { setRetry(n => n + 1); } }, t('onboardingRetry')),
+            h('button', { type: 'button', style: { ...styles.button, ...styles.primary }, onClick: skip }, t('onboardingLater')),
+          ),
+        )
+      }
+
+      return h(GuideDialog, {
+        t, titleId: 'wxmp-onboarding-title', dialogRef,
+        onKeyDown: (event) => { if (event.key === 'Escape') skip(); },
+      },
+        h('h2', { id: 'wxmp-onboarding-title', style: styles.dialogTitle }, t('onboardingTitle')),
+        h('p', { style: styles.dialogLead }, t('onboardingIntro')),
+        h(GuideSteps, { t }),
+        h('form', { style: { ...styles.form, marginTop: '2px' }, onSubmit: save, noValidate: true, 'aria-busy': busy === 'save' },
+          h('label', { htmlFor: 'wxmp-onboarding-api-key', style: styles.label }, t('onboardingStep3Title')),
+          h('div', { style: styles.guideForm },
+            h('input', {
+              id: 'wxmp-onboarding-api-key', name: 'wxmp-onboarding-api-key', type: 'password',
+              style: styles.guideInput,
+              autoComplete: 'new-password', spellCheck: false, autoCapitalize: 'off', autoCorrect: 'off',
+              placeholder: t('keyPlaceholderEmpty'),
+              value: secret, disabled: busy === 'save', required: true, maxLength: 4096,
+              'aria-describedby': 'wxmp-onboarding-key-note',
+              onChange: (event) => { setSecret(event.target.value); },
+            }),
+            h('button', {
+              type: 'submit',
+              style: { ...styles.button, ...styles.primary, ...(busy === 'save' ? styles.disabled : {}) },
+              disabled: busy === 'save', 'aria-busy': busy === 'save',
+            }, busy === 'save' ? t('saving') : t('save')),
+          ),
+          h('p', { id: 'wxmp-onboarding-key-note', style: styles.hint }, t('keyNote')),
+        ),
+        notice
+          ? h('p', {
+            role: notice.kind === 'error' ? 'alert' : 'status',
+            style: { ...styles.notice, ...(notice.kind === 'error' ? styles.noticError : styles.noticeSuccess) },
+          }, notice.text)
+          : null,
+        h('div', { style: styles.dialogActions },
+          h('p', { style: styles.guidePrivacy }, t('privacy')),
+          h('button', { type: 'button', style: { ...styles.button, ...styles.secondary }, disabled: busy === 'save', onClick: skip }, t('onboardingLater')),
+        ),
+      );
+    }
+
+    function ActivationGuide({ t, api, onDismiss, onOpenDetails, openSettings }) {
+      const [phase, setPhase] = useState('loading');
+      const alive = useRef(true);
+      const dismissed = useRef(false);
+      const dialogRef = useRef(null);
+
+      const dismiss = useCallback(() => {
+        if (dismissed.current) return;
+        dismissed.current = true;
+        onDismiss?.();
+      }, [onDismiss]);
+
+      useEffect(() => {
+        alive.current = true;
+        (async () => {
+          try {
+            const response = await api.describe();
+            if (!alive.current) return;
+            if (!response?.ok) { setPhase('ready'); return; }
+            const info = response.value?.[CREDENTIAL_REF];
+            if (isConfigured(info)) { dismiss(); return; }
+            setPhase('ready');
+          } catch {
+            if (alive.current) setPhase('ready');
+          }
+        })();
+        return () => { alive.current = false; };
+      }, [api, dismiss]);
+
+      if (phase !== 'ready') return null;
+
+      const goSettings = () => {
+        dismiss();
+        if (typeof openSettings === 'function') openSettings();
+        else onOpenDetails?.();
+      };
+
+      return h(GuideDialog, {
+        t, titleId: 'wxmp-activation-title', dialogRef,
+        onKeyDown: (event) => { if (event.key === 'Escape') dismiss(); },
+      },
+        h('h2', { id: 'wxmp-activation-title', style: styles.dialogTitle }, t('onboardingTitle')),
+        h('p', { style: styles.dialogLead }, t('onboardingIntro')),
+        h(GuideSteps, { t }),
+        h('div', { style: styles.dialogActions },
+          h('p', { style: styles.guidePrivacy }, t('privacy')),
+          h('div', { style: styles.confirmButtons },
+            h('button', { type: 'button', style: { ...styles.button, ...styles.secondary }, onClick: dismiss }, t('onboardingLater')),
+            h('button', { type: 'button', style: { ...styles.button, ...styles.primary }, onClick: goSettings }, t('onboardingSettings')),
+          ),
+        ),
+      );
+    }
+
     const inject = ['slots', 'locale', 'remote', 'remote:credentials'];
     const name = 'wxmp-publisher';
 
@@ -472,12 +783,30 @@ window.__ModuleLoader__.load({
         label: () => t('nav'),
         inject: () => ({ t, api }),
       }, WeChatPublisherSettings));
+      ctx.slots.inject('settings.onboarding', () => ctx.slots.register({
+        name: 'settings.onboarding',
+        id: 'wxmp-publisher',
+        order: 50,
+        inject: () => ({ t, api }),
+      }, OnboardingGuide));
+      const openSettings = () => {
+        try {
+          ctx.get?.('settingsNavigation')?.open?.({ section: 'wxmp-publisher' });
+        } catch {
+          // The settings navigation service is optional; the activation dialog falls back to bundle details.
+        }
+      };
+      ctx.slots.inject('plugins.bundle.activation', () => ctx.slots.register({
+        name: 'plugins.bundle.activation',
+        key: PACKAGE,
+        inject: () => ({ t, api, openSettings }),
+      }, ActivationGuide));
     }
 
     exports.name = name;
     exports.inject = inject;
     exports.apply = apply;
-    exports.__internal = { PACKAGE, NS, CREDENTIAL_REF, messages, isConfigured, errorDetail, WeChatPublisherSettings };
+    exports.__internal = { PACKAGE, NS, CREDENTIAL_REF, messages, isConfigured, errorDetail, WeChatPublisherSettings, OnboardingGuide, ActivationGuide };
     return module.exports;
   },
 });

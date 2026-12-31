@@ -26,12 +26,13 @@ function loadClient() {
   vm.runInNewContext(read('client/client.js'), context, { filename: 'client/client.js' })
   assert.ok(loaded, 'client bundle must call __ModuleLoader__.load')
   const React = {
-    createElement: () => null,
+    createElement: () => null, Fragment: 'Fragment',
     useState: () => [], useEffect: () => {}, useCallback: fn => fn, useRef: initial => ({ current: initial }),
   }
+  const ReactDOM = { createPortal: (node, container) => node }
   const client = loaded.factory((name) => {
-    assert.equal(name, 'react', 'client bundle may only require React')
-    return React
+    assert.ok(['react', 'react-dom'].includes(name), `client bundle may only require shared React runtime, got ${name}`)
+    return name === 'react' ? React : ReactDOM
   })
   client.__internal = { ...client.__internal, moduleId: loaded.id }
   return client
@@ -56,13 +57,15 @@ function makeContext() {
       }
     },
   }
+  const registrations = new Map()
   const slots = {
     inject(name, register) {
-      assert.equal(name, 'settings.section')
       return register()
     },
     register(options, component) {
-      slots.registerResult = { options, component }
+      const entry = { options, component }
+      registrations.set(options.name, entry)
+      slots.registerResult = entry
       return () => {}
     },
   }
@@ -83,7 +86,7 @@ function makeContext() {
       }
     },
   }
-  return { ctx, listeners, unsubscribed, remote }
+  return { ctx, listeners, unsubscribed, remote, slots, registrations }
 }
 
 test('manifest declares a complete, installable bundle with no missing entries', () => {
@@ -162,12 +165,12 @@ test('host registers wxmp-publisher-skill and exposes all 28 skills tools', asyn
   assert.match(registered.content, /不要.*Key|不要把 Key/)
 })
 
-test('client only requires React, avoids direct network/storage access and uses only DSH theme tokens', () => {
+test('client only requires shared React runtime, avoids direct network/storage access and uses only DSH theme tokens', () => {
   const source = read('client/client.js')
   assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage)\s*\(/)
   assert.doesNotMatch(source, /document\.cookie/)
   const requires = [...source.matchAll(/\brequire\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1])
-  assert.deepEqual(requires, ['react'])
+  assert.deepEqual(requires, ['react', 'react-dom'])
   for (const token of source.matchAll(/--dsw-[a-z0-9-]+/g)) {
     assert.match(token[0], /^--dsw-alias-/, `non-theme CSS variable: ${token[0]}`)
   }
@@ -178,26 +181,44 @@ test('client only requires React, avoids direct network/storage access and uses 
   assert.deepEqual(Array.from(client.inject), ['slots', 'locale', 'remote', 'remote:credentials'])
   assert.equal(client.__internal.CREDENTIAL_REF, 'WXMP_PUBLISHER_API_KEY')
   assert.equal(client.__internal.PACKAGE, 'dsh-wxmp-publisher')
+  assert.equal(typeof client.__internal.OnboardingGuide, 'function')
+  assert.equal(typeof client.__internal.ActivationGuide, 'function')
   assert.deepEqual(Object.keys(client.__internal.messages.zh), Object.keys(client.__internal.messages.en))
 })
 
-test('client registers one settings section, labels it and injects only t and a credential API', () => {
+test('client registers a settings section, labels it and injects only t and a credential API', () => {
   const client = loadClient()
-  const { ctx } = makeContext()
+  const { ctx, registrations } = makeContext()
   client.apply(ctx)
-  assert.equal(ctx.slots.registerResult.options.name, 'settings.section')
-  assert.equal(ctx.slots.registerResult.options.id, 'wxmp-publisher')
-  assert.equal(ctx.slots.registerResult.options.label(), 'nav')
-  const face = ctx.slots.registerResult.options.inject()
+  const section = registrations.get('settings.section')
+  assert.equal(section.options.id, 'wxmp-publisher')
+  assert.equal(section.options.label(), 'nav')
+  const face = section.options.inject()
   assert.deepEqual(Object.keys(face).sort(), ['api', 't'])
   assert.equal(face.t('title'), 'title')
 })
 
+test('client registers an onboarding step and a bundle activation guide', () => {
+  const client = loadClient()
+  const { ctx, registrations } = makeContext()
+  client.apply(ctx)
+  const onboarding = registrations.get('settings.onboarding')
+  assert.ok(onboarding, 'settings.onboarding must be registered')
+  assert.equal(onboarding.options.id, 'wxmp-publisher')
+  assert.equal(onboarding.component, client.__internal.OnboardingGuide)
+  assert.deepEqual(Object.keys(onboarding.options.inject()).sort(), ['api', 't'])
+  const activation = registrations.get('plugins.bundle.activation')
+  assert.ok(activation, 'plugins.bundle.activation must be registered')
+  assert.equal(activation.options.key, 'dsh-wxmp-publisher')
+  assert.equal(activation.component, client.__internal.ActivationGuide)
+  assert.deepEqual(Object.keys(activation.options.inject()).sort(), ['api', 'openSettings', 't'])
+})
+
 test('credential API wraps DSH RPCs and forwards only relevant invalidation events', async () => {
   const client = loadClient()
-  const { ctx, listeners, unsubscribed, remote } = makeContext()
+  const { ctx, listeners, unsubscribed, remote, registrations } = makeContext()
   client.apply(ctx)
-  const { api } = ctx.slots.registerResult.options.inject()
+  const { api } = registrations.get('settings.section').options.inject()
 
   const calls = []
   remote.credentials.describe = async (refs) => { calls.push(['describe', refs]); return { ok: true, value: {} } }
