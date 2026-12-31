@@ -737,8 +737,8 @@ window.__ModuleLoader__.load({
 
       const goSettings = () => {
         dismiss();
-        if (typeof openSettings === 'function') openSettings();
-        else onOpenDetails?.();
+        const opened = typeof openSettings === 'function' ? openSettings() === true : false;
+        if (!opened) onOpenDetails?.();
       };
 
       return h(GuideDialog, {
@@ -791,10 +791,15 @@ window.__ModuleLoader__.load({
       }, OnboardingGuide));
       const openSettings = () => {
         try {
-          ctx.get?.('settingsNavigation')?.open?.({ section: 'wxmp-publisher' });
+          const navigation = ctx.get?.('settingsNavigation');
+          if (navigation && typeof navigation.open === 'function') {
+            navigation.open({ section: 'wxmp-publisher' });
+            return true;
+          }
         } catch {
           // The settings navigation service is optional; the activation dialog falls back to bundle details.
         }
+        return false;
       };
       ctx.slots.inject('plugins.bundle.activation', () => ctx.slots.register({
         name: 'plugins.bundle.activation',
