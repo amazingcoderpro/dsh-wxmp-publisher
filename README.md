@@ -19,15 +19,13 @@
 - 运行需要访问 `https://wxapi.404w.com/mcp`；不需要额外 npm 依赖或构建步骤。
 - 发布包需要 Node.js 22+ 和 npm 11+ 进行测试和打包；安装使用插件的 DSH 版本时不需要额外构建。
 
-### 从 npm 安装（npm 发布后）
-
-> 当前 `0.1.0` 已发布 [GitHub Release 安装包](https://github.com/amazingcoderpro/dsh-wxmp-publisher/releases/tag/v0.1.0)，尚未发布到 npm registry。npm 发布后使用下面的命令；在此之前请优先使用 GitHub Release 或源码安装。
+### 从 npm 安装
 
 ```bash
 dsh plugin --profile <你的 profile> add dsh-wxmp-publisher@0.1.0
 ```
 
-你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
+包已发布到 [npmjs.com](https://www.npmjs.com/package/dsh-wxmp-publisher)。你也可以在 DSH 桌面端或 `dsh web` 的 **插件 → 添加插件** 中安装。新发布的 npm 版本可能暂时未被 pnpm 自动选中，因此写明版本更稳妥。安装后重新加载或重启 DSH，再查看设置页。
 
 ### 从 GitHub 安装（源码）
 
